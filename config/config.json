@@ -1,0 +1,25 @@
+{
+    "development": {
+      "username": "postgres" ,
+      "password": "Admin@8140",
+      "database": "rapid_money",
+      "host": "localhost",
+      "dialect": "postgres",
+      "port": 5432
+    },
+    "test": {
+      "username": "root",
+      "password": "",
+      "database": "rapid_money_test",
+      "host": "127.0.0.1",
+      "dialect": "postgres"
+    },
+    "production": {
+      "username": "root",
+      "password": "",
+      "database": "rapid_money_production",
+      "host": "127.0.0.1",
+      "dialect": "postgres"
+    }
+  }
+  
