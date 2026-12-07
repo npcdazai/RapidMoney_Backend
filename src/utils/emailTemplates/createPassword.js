@@ -13,7 +13,7 @@ module.exports = (name, link) => `
     <hr style="margin:32px 0;border:none;border-top:1px solid #e2e8f0;"/>
     <div style="text-align:center;color:#a0aec0;font-size:13px;">
       &copy; ${new Date().getFullYear()} Rapid Money. All rights reserved.<br/>
-      <a href="https://rapidmoney.in" target="_blank" style="color:#3182ce;text-decoration:none;">www.rapidmoney.com</a>
+      <a href="https://www.rapidmoney.in" target="_blank" style="color:#3182ce;text-decoration:none;">www.rapidmoney.in</a>
     </div>
   </div>
 `; 
