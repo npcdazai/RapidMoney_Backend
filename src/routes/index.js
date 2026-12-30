@@ -9,6 +9,7 @@ const tagRoutes = require('./tag');
 const roleRoutes = require('./role');
 const permissionRoutes = require('./permission');
 const activityLogRoutes = require('./activityLog');
+const themeRoutes = require('./theme');
 
 router.use("/auth", authRoutes);
 router.use("/attachment", attachmentRoutes);
@@ -19,6 +20,7 @@ router.use('/tag', tagRoutes);
 router.use('/role', roleRoutes);
 router.use('/permission', permissionRoutes);
 router.use('/activity-logs', activityLogRoutes);
+router.use('/theme', themeRoutes);
 
 router.get("/", (req, res) => {
   res.json({ message: "Rapid Money backend is running!" });

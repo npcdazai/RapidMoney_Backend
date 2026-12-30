@@ -207,8 +207,42 @@ const checkAllPermissions = (requiredPermissions) => {
   };
 };
 
+const requireAdminRole = async (req, res, next) => {
+  try {
+    const userId = req.user.userId;
+    const user = await User.findByPk(userId, {
+      include: [
+        {
+          model: Role,
+          as: 'roles',
+          where: { status: 'Active' },
+          required: false
+        }
+      ]
+    });
+
+    if (!user) {
+      return res.status(404).json({ message: messages.USER_NOT_FOUND });
+    }
+
+    const isAdmin = (user.roles || []).some((role) =>
+      ['Super Admin', 'Admin'].includes(role.name)
+    );
+
+    if (!isAdmin) {
+      return res.status(403).json({ message: messages.UNAUTHORIZED });
+    }
+
+    next();
+  } catch (error) {
+    console.error('Admin role check error:', error);
+    return res.status(500).json({ message: messages.SERVER_ERROR });
+  }
+};
+
 module.exports = {
   checkPermission,
   checkAnyPermission,
-  checkAllPermissions
+  checkAllPermissions,
+  requireAdminRole
 }; 
