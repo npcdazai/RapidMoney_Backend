@@ -58,9 +58,9 @@ module.exports = {
       }
     }
 
-    // 2. Assign Themes permissions ONLY to Super Admin and Admin roles
+    // 2. Assign Themes permissions ONLY to Super Admin, Admin, and Full Admin Access roles
     const adminRoles = await queryInterface.sequelize.query(
-      `SELECT id FROM "Roles" WHERE name IN ('Super Admin', 'Admin')`,
+      `SELECT id FROM "Roles" WHERE name IN ('Super Admin', 'Admin', 'Full Admin Access')`,
       { type: Sequelize.QueryTypes.SELECT }
     );
     const insertedPerms = await queryInterface.sequelize.query(

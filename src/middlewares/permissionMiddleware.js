@@ -226,7 +226,7 @@ const requireAdminRole = async (req, res, next) => {
     }
 
     const isAdmin = (user.roles || []).some((role) =>
-      ['Super Admin', 'Admin'].includes(role.name)
+      ['Super Admin', 'Admin', 'Full Admin Access'].includes(role.name)
     );
 
     if (!isAdmin) {
