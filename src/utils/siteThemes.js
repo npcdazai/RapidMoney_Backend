@@ -38,6 +38,19 @@ const SITE_THEMES = {
     'spool-roll',
     'skyline',
   ],
+  republic: [
+    'gate',
+    'jets',
+    'silk',
+    'jet',
+    'trail',
+    'logo',
+    'drape',
+    'marigold',
+    'drum',
+    'bugle',
+    'skyline',
+  ],
 };
 
 const isSiteTheme = (name) => Object.hasOwn(SITE_THEMES, name);
