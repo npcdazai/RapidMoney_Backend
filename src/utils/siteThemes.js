@@ -27,6 +27,17 @@ const SITE_THEMES = {
     'gift',
     'skyline',
   ],
+  sankranti: [
+    'kite',
+    'kite-green',
+    'kite-saffron',
+    'logo',
+    'toran',
+    'tilgul',
+    'spool',
+    'spool-roll',
+    'skyline',
+  ],
 };
 
 const isSiteTheme = (name) => Object.hasOwn(SITE_THEMES, name);
