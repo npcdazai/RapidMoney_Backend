@@ -1,7 +1,9 @@
 const axios = require('axios');
+const { Op } = require('sequelize');
 const { Theme, sequelize } = require('../../models');
 const response = require('../utils/response');
 const messages = require('../utils/messages');
+const { isSiteTheme, cleanAssets } = require('../utils/siteThemes');
 
 const toSlug = (text) =>
   String(text || '')
@@ -9,6 +11,11 @@ const toSlug = (text) =>
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
+
+// Leaves the theme itself alone: Sequelize skips writing a value it believes is
+// unchanged, so clearing an already active theme here would switch it off.
+const deactivateOthers = (id, transaction) =>
+  Theme.update({ isActive: false }, { where: { id: { [Op.ne]: id } }, transaction });
 
 const revalidateLayout = async () => {
   const frontendUrl = process.env.FRONTEND_SITE_URL;
@@ -79,12 +86,27 @@ exports.getThemeById = async (req, res) => {
 exports.createTheme = async (req, res) => {
   const transaction = await sequelize.transaction();
   try {
-    const { name, slug, description, colors, tokens, isActive = false } = req.body;
+    const {
+      name,
+      slug,
+      description,
+      colors,
+      tokens,
+      assets,
+      theme_name: themeName = 'default',
+      decorate_page: decoratePage = true,
+      isActive = false,
+    } = req.body;
     if (!name || !colors || typeof colors !== 'object') {
       await transaction.rollback();
       return res
         .status(400)
         .json(response.error('Theme name and colors are required', 400));
+    }
+
+    if (!isSiteTheme(themeName)) {
+      await transaction.rollback();
+      return res.status(400).json(response.error('Unknown theme_name', 400));
     }
 
     const finalSlug = slug ? toSlug(slug) : toSlug(name);
@@ -102,6 +124,9 @@ exports.createTheme = async (req, res) => {
         name: name.trim(),
         slug: finalSlug,
         description: description || null,
+        theme_name: themeName,
+        assets: cleanAssets(themeName, assets),
+        decorate_page: Boolean(decoratePage),
         colors,
         tokens: tokens || null,
         isActive: Boolean(isActive),
@@ -132,7 +157,8 @@ exports.updateTheme = async (req, res) => {
   const transaction = await sequelize.transaction();
   try {
     const { id } = req.params;
-    const { name, slug, description, colors, tokens, isActive } = req.body;
+    const { name, slug, description, colors, tokens, assets, isActive } = req.body;
+    const decoratePage = req.body.decorate_page;
 
     const theme = await Theme.findByPk(id, { transaction });
     if (!theme) {
@@ -140,8 +166,14 @@ exports.updateTheme = async (req, res) => {
       return res.status(404).json(response.error('Theme not found', 404));
     }
 
+    const themeName = req.body.theme_name ?? theme.theme_name;
+    if (!isSiteTheme(themeName)) {
+      await transaction.rollback();
+      return res.status(400).json(response.error('Unknown theme_name', 400));
+    }
+
     if (isActive === true) {
-      await Theme.update({ isActive: false }, { where: {}, transaction });
+      await deactivateOthers(theme.id, transaction);
     }
 
     await theme.update(
@@ -151,6 +183,9 @@ exports.updateTheme = async (req, res) => {
         ...(description !== undefined ? { description } : {}),
         ...(colors !== undefined ? { colors } : {}),
         ...(tokens !== undefined ? { tokens } : {}),
+        theme_name: themeName,
+        assets: cleanAssets(themeName, assets ?? theme.assets),
+        ...(decoratePage !== undefined ? { decorate_page: Boolean(decoratePage) } : {}),
         ...(isActive !== undefined ? { isActive: Boolean(isActive) } : {}),
         updatedBy: req.user?.id || null,
       },
@@ -181,7 +216,7 @@ exports.activateTheme = async (req, res) => {
       return res.status(404).json(response.error('Theme not found', 404));
     }
 
-    await Theme.update({ isActive: false }, { where: {}, transaction });
+    await deactivateOthers(theme.id, transaction);
     await theme.update(
       { isActive: true, updatedBy: req.user?.id || null },
       { transaction }

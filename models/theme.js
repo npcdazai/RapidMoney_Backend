@@ -16,6 +16,24 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.TEXT,
         allowNull: true,
       },
+      // Which design the website renders (see src/utils/siteThemes.js).
+      theme_name: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        defaultValue: 'default',
+      },
+      // Pictures replaced from the admin: { "<picture>": { url, name } }.
+      assets: {
+        type: DataTypes.JSONB,
+        allowNull: false,
+        defaultValue: {},
+      },
+      // Whether the design also decorates the home page's sections.
+      decorate_page: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: true,
+      },
       isActive: {
         type: DataTypes.BOOLEAN,
         allowNull: false,
